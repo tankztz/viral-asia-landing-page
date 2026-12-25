@@ -44,6 +44,29 @@ test("structured and legacy sources share one exact-shortcode archive image", ()
   }
 });
 
+test("new verified Thailand Daily credits link only to the matching Reel", () => {
+  const id = "SampleCODE12";
+  const url = `https://www.instagram.com/thethailanddaily/reel/${id}/`;
+  const source = {
+    ...embed,
+    _key: "verified-th-source",
+    url,
+    caption: `Source: Thailand Daily Instagram post ${id}`,
+  };
+  const body = (doc, node) => articleBody({ _id: doc, body: [node] })[0];
+  const result = body(`thethailanddaily-${id}`, source);
+  assert.equal(result.markDefs[0]?.href, url);
+  assert.deepEqual(result.children[0].marks, [result.markDefs[0]._key]);
+  for (const other of [
+    { ...source, _key: "legacy" },
+    { ...source, url: url.replace(id, "another") },
+    { ...source, url: url.replace("www.instagram.com", "example.org") },
+  ]) {
+    assert.deepEqual(body(`thethailanddaily-${id}`, other).markDefs, []);
+  }
+  assert.deepEqual(body("other-publisher", source).markDefs, []);
+});
+
 test("hero or already-placed Sanity image is not inserted a second time", () => {
   assert.deepEqual(
     run([embed, image], ref)

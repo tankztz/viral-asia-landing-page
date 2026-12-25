@@ -63,8 +63,23 @@ export function articleBody(post) {
       node?._type === "socialEmbed" &&
       (!node.platform || node.platform === "instagram")
     ) {
+      const code = postCode(node.url);
+      if (
+        code &&
+        node.platform === "instagram" &&
+        node._key === "verified-th-source" &&
+        post._id === `thethailanddaily-${code}` &&
+        node.url ===
+          `https://www.instagram.com/thethailanddaily/reel/${code}/` &&
+        node.caption === `Source: Thailand Daily Instagram post ${code}`
+      ) {
+        const block = credit(node._key, node.caption);
+        block.markDefs.push({ _key: "source", _type: "link", href: node.url });
+        block.children[0].marks.push("source");
+        return [block];
+      }
       return withArchiveImage(
-        postCode(node.url),
+        code,
         credit(node._key, node.caption || "Source: Instagram"),
       );
     }
